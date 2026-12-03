@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campus President Election</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+
+<style>
+
+:root {
+  --bg: #080d1b;
+  --bg-secondary: #101a31;
+  --glass: rgba(255, 255, 255, 0.055);
+  --glass2: rgba(255, 255, 255, 0.10);
+  --line: rgba(255, 255, 255, 0.12);
+  --ink: #f5f7ff;
+  --mute: #9ba9c5;
+  --gold: #ffc857;
+  --gold-light: #ffe09a;
+  --blue: #668cff;
+  --blue-light: #8ba8ff;
+  --red: #ff647c;
+  --green: #40dda0;
+  --display: 'Fraunces', Georgia, serif;
+  --body: 'Outfit', system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 15% 5%, rgba(69, 94, 190, .16), transparent 40%),
+    radial-gradient(ellipse at 90% 45%, rgba(25, 133, 145, .12), transparent 40%),
+    radial-gradient(ellipse at 50% 100%, rgba(119, 68, 130, .12), transparent 45%),
+    var(--bg);
+  color: var(--ink);
+  font: 16px/1.65 var(--body);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--gold);
+  color: #101525;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 4px;
+}
+
+/* BACKGROUND ORBS */
+
+.orbs {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.orbs i {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(110px);
+  opacity: .32;
+  animation: drift 24s ease-in-out infinite alternate;
+}
+
+.orbs i:nth-child(1) {
+  width: 500px;
+  height: 500px;
+  background: #4058b9;
+  top: -180px;
+  left: -140px;
+}
+
+.orbs i:nth-child(2) {
+  width: 430px;
+  height: 430px;
+  background: #087c89;
+  top: 30%;
+  right: -170px;
+  animation-delay: -7s;
+}
+
+.orbs i:nth-child(3) {
+  width: 480px;
+  height: 480px;
+  background: #703d71;
+  bottom: -200px;
+  left: 25%;
+  animation-delay: -12s;
+}
+
+.orbs i:nth-child(4) {
+  width: 300px;
+  height: 300px;
+  background: #92703d;
+  top: 55%;
+  left: -120px;
+  animation-delay: -4s;
+}
+
+@keyframes drift {
+  to {
+    transform: translate(65px, 55px) scale(1.15);
+  }
+}
+
+/* MAIN CONTAINER */
+
+.wrap {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 26px;
+}
+
+/* GLASS EFFECT */
+
+.glass,
+.card,
+.box,
+.admin,
+dialog,
+nav,
+.count-card {
+  background: rgba(255, 255, 255, .045);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  border: 1px solid var(--line);
+  box-shadow:
+    0 15px 45px rgba(0, 0, 0, .22),
+    inset 0 1px 0 rgba(255, 255, 255, .07);
+}
+
+/* NAVIGATION */
+
+nav {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 17px 24px;
+  margin-top: 22px;
+  border-radius: 20px;
+  gap: 16px;
+  transition: .3s ease;
+}
+
+nav:hover {
+  border-color: rgba(255, 200, 87, .25);
+}
+
+nav b {
+  font: 900 25px var(--display);
+  letter-spacing: -.7px;
+  background: linear-gradient(120deg, #fff, var(--gold-light));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+nav span {
+  color: var(--mute);
+  margin-right: 18px;
+  font-size: 14px;
+}
+
+/* BUTTONS */
+
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #ffe29a, #ffb52e);
+  color: #1c1a13;
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: 13px;
+  padding: 12px 22px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform .25s ease, box-shadow .25s ease, filter .25s ease;
+  box-shadow: 0 5px 20px rgba(255, 185, 50, .17);
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 28px rgba(255, 185, 50, .25);
+  filter: brightness(1.06);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0) scale(.98);
+}
+
+.btn.ghost {
+  background: rgba(255, 255, 255, .055);
+  color: var(--ink);
+  border: 1px solid rgba(255, 255, 255, .15);
+  box-shadow: none;
+}
+
+.btn.ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, .12);
+  border-color: rgba(255, 200, 87, .45);
+}
+
+.btn.red {
+  background: linear-gradient(135deg, #ff8294, #ed3658);
+  color: white;
+  box-shadow: 0 5px 20px rgba(255, 75, 100, .2);
+}
+
+.btn.red:hover:not(:disabled) {
+  box-shadow: 0 10px 25px rgba(255, 75, 100, .3);
+}
+
+.btn:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* HERO SECTION */
+
+.hero {
+  padding-top: 90px;
+  padding-bottom: 45px;
+  animation: fadeUp .8s ease both;
+}
+
+.hero h1 {
+  max-width: 900px;
+  font: 900 clamp(48px, 8vw, 96px)/1.04 var(--display);
+  letter-spacing: -3px;
+  background: linear-gradient(
+    115deg,
+    #ffffff 5%,
+    #dce5ff 48%,
+    #ffc857 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  overflow-wrap: anywhere;
+}
+
+.hero p {
+  color: var(--mute);
+  max-width: 620px;
+  margin-top: 22px;
+  font-size: 17px;
+  line-height: 1.8;
+}
+
+/* STATUS CHIPS */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 11px;
+  margin-top: 26px;
+  align-items: center;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(255, 255, 255, .055);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #dce3f5;
+}
+
+.chip.open {
+  border-color: rgba(64, 221, 160, .45);
+  background: rgba(64, 221, 160, .09);
+  color: var(--green);
+}
+
+.chip.closed {
+  border-color: rgba(255, 100, 124, .45);
+  background: rgba(255, 100, 124, .09);
+  color: var(--red);
+}
+
+.chip.draft {
+  border-color: rgba(255, 200, 87, .4);
+  color: var(--gold);
+}
+
+/* SECTION HEADINGS */
+
+h2 {
+  font: 900 clamp(28px, 4vw, 38px)/1.2 var(--display);
+  margin: 55px 0 24px;
+  letter-spacing: -.8px;
+  color: #f6f7ff;
+}
+
+/* CANDIDATE GRID */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 24px;
+  align-items: stretch;
+}
+
+/* CANDIDATE CARD */
+
+.card {
+  position: relative;
+  border-radius: 24px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  min-width: 0;
+  overflow: hidden;
+  transition:
+    transform .3s ease,
+    border-color .3s ease,
+    background .3s ease,
+    box-shadow .3s ease;
+  animation: fadeUp .6s ease both;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  top: -100px;
+  right: -90px;
+  border-radius: 50%;
+  background: rgba(102, 140, 255, .14);
+  filter: blur(35px);
+  pointer-events: none;
+}
+
+.card:hover {
+  transform: translateY(-7px);
+  border-color: rgba(255, 200, 87, .35);
+  background: rgba(255, 255, 255, .075);
+  box-shadow: 0 22px 55px rgba(0, 0, 0, .3);
+}
+
+.card.mine {
+  border-color: var(--gold);
+  box-shadow:
+    0 0 0 1px rgba(255, 200, 87, .35) inset,
+    0 15px 45px rgba(255, 200, 87, .09);
+}
+
+.card h3 {
+  font: 900 27px/1.2 var(--display);
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+
+.card p.man {
+  color: #bfc9df;
+  font-size: 14px;
+  line-height: 1.8;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.card > b {
+  color: var(--green);
+  font-size: 14px;
+}
+
+/* AVATARS */
+
+.avatar {
+  width: 94px;
+  height: 94px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffe29a, #ff8da8);
+  color: #242033;
+  display: grid;
+  place-items: center;
+  font: 900 34px var(--display);
+  object-fit: cover;
+  border: 3px solid rgba(255, 255, 255, .25);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, .25);
+  transition: transform .3s ease;
+}
+
+.card:hover .avatar {
+  transform: scale(1.06);
+}
+
+.slogan {
+  color: var(--gold);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.meta {
+  color: var(--mute);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* LOGIN / AUTHENTICATION */
+
+.box {
+  width: calc(100% - 36px);
+  max-width: 460px;
+  margin: 10vh auto;
+  border-radius: 28px;
+  padding: 38px;
+  display: grid;
+  gap: 19px;
+  position: relative;
+  overflow: hidden;
+  animation: fadeUp .7s ease both;
+}
+
+.box::before {
+  content: "";
+  position: absolute;
+  top: -130px;
+  right: -100px;
+  width: 260px;
+  height: 260px;
+  background: rgba(102, 140, 255, .14);
+  filter: blur(65px);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.box h1 {
+  position: relative;
+  font: 900 42px/1.15 var(--display);
+  letter-spacing: -1px;
+  color: #fff;
+}
+
+.box .meta {
+  position: relative;
+  font-size: 14px;
+  margin-top: -10px;
+  margin-bottom: 5px;
+}
+
+/* INPUTS */
+
+input,
+textarea,
+select {
+  width: 100%;
+  display: block;
+  background: rgba(5, 12, 30, .55);
+  border: 1px solid rgba(255, 255, 255, .13);
+  border-radius: 12px;
+  padding: 13px 15px;
+  color: #fff;
+  font-size: 14px;
+  outline: none;
+  transition: border-color .25s ease, background .25s ease, box-shadow .25s ease;
+}
+
+input:hover,
+textarea:hover,
+select:hover {
+  border-color: rgba(255, 255, 255, .25);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--gold);
+  background: rgba(5, 12, 30, .8);
+  box-shadow: 0 0 0 3px rgba(255, 200, 87, .09);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #75819d;
+}
+
+input:disabled,
+textarea:disabled,
+select:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+select option {
+  background: #101a31;
+  color: white;
+}
+
+/* FORM LABELS */
+
+label {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  color: #c5cee1;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* AUTH BUTTON */
+
+.box > button {
+  width: 100%;
+  margin-top: 5px;
+  padding: 15px;
+  font-size: 15px;
+}
+
+/* ERROR MESSAGE */
+
+.err {
+  background: rgba(255, 93, 115, .10);
+  border: 1px solid rgba(255, 93, 115, .45);
+  color: #ffb7c2;
+  border-radius: 12px;
+  padding: 12px 15px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* VOTE STATISTICS */
+
+.count-card {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+  max-width: 390px;
+  padding: 27px 30px;
+  margin-top: 35px;
+  border-radius: 22px;
+  overflow: hidden;
+  transition: transform .3s ease, border-color .3s ease;
+}
+
+.count-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 200, 87, .35);
+}
+
+.count-card::after {
+  content: "";
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: rgba(255, 200, 87, .10);
+  filter: blur(30px);
+  right: -25px;
+  top: -40px;
+}
+
+.count-card b {
+  display: block;
+  position: relative;
+  z-index: 1;
+  font: 900 clamp(45px, 7vw, 64px)/1.2 var(--display);
+  color: var(--gold);
+  letter-spacing: -2px;
+}
+
+.count-card span {
+  position: relative;
+  z-index: 1;
+  color: var(--mute);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* ADMIN PANEL */
+
+.admin {
+  position: relative;
+  border-radius: 24px;
+  padding: 28px;
+  display: grid;
+  gap: 23px;
+  margin-bottom: 65px;
+  border: 1px dashed rgba(255, 200, 87, .4);
+  background: rgba(255, 200, 87, .035);
+  animation: fadeUp .6s ease both;
+}
+
+.admin .two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.admin form {
+  display: grid;
+  gap: 17px;
+}
+
+.admin form > button {
+  justify-self: start;
+  min-width: 160px;
+}
+
+.admin .chips {
+  margin-top: 0;
+}
+
+/* CONFIRMATION DIALOG */
+
+dialog {
+  width: calc(100% - 32px);
+  max-width: 460px;
+  color: var(--ink);
+  border-radius: 25px;
+  padding: 32px;
+  background: rgba(15, 23, 47, .97);
+  border: 1px solid rgba(255, 255, 255, .16);
+  box-shadow: 0 30px 100px rgba(0, 0, 0, .5);
+  margin: auto;
+  animation: fadeUp .25s ease both;
+}
+
+dialog::backdrop {
+  background: rgba(3, 6, 18, .78);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+}
+
+dialog h3 {
+  font: 900 29px/1.25 var(--display);
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+
+dialog p {
+  color: var(--mute);
+  font-size: 14px;
+}
+
+dialog .acts {
+  display: flex;
+  gap: 12px;
+  margin-top: 25px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+/* NOTIFICATION TOAST */
+
+.toast {
+  position: fixed;
+  bottom: 25px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(235, 241, 255, .97);
+  color: #101629;
+  padding: 14px 22px;
+  border-radius: 14px;
+  font-weight: 600;
+  font-size: 14px;
+  z-index: 999;
+  max-width: calc(100vw - 32px);
+  width: max-content;
+  text-align: center;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .35);
+  animation: toastIn .35s ease both;
+}
+
+.toast.err {
+  background: #e84660;
+  color: white;
+  border: 1px solid rgba(255, 255, 255, .2);
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 20px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* ANIMATIONS */
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* SCROLLBAR */
+
+::-webkit-scrollbar {
+  width: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: #080d1b;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #354260;
+  border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #64769c;
+}
+
+/* RESPONSIVE DESIGN: TABLETS */
+
+@media (max-width: 850px) {
+  .wrap {
+    padding: 0 20px;
+  }
+
+  .hero {
+    padding-top: 70px;
+  }
+
+  .hero h1 {
+    letter-spacing: -2px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 18px;
+  }
+
+  .card {
+    padding: 23px;
+  }
+}
+
+/* RESPONSIVE DESIGN: MOBILE */
+
+@media (max-width: 620px) {
+  body {
+    font-size: 15px;
+  }
+
+  .wrap {
+    padding: 0 16px;
+  }
+
+  nav {
+    padding: 14px 16px;
+    border-radius: 16px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+
+  nav b {
+    font-size: 22px;
+  }
+
+  nav span {
+    display: block;
+    margin: 0 0 7px;
+    font-size: 12px;
+  }
+
+  nav > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  nav .btn {
+    padding: 9px 13px;
+    font-size: 12px;
+  }
+
+  .hero {
+    padding-top: 62px;
+    padding-bottom: 25px;
+  }
+
+  .hero h1 {
+    font-size: clamp(44px, 12vw, 68px);
+    letter-spacing: -1.8px;
+  }
+
+  .hero p {
+    font-size: 15px;
+    margin-top: 17px;
+  }
+
+  .chips {
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  .chip {
+    padding: 7px 12px;
+    font-size: 12px;
+  }
+
+  h2 {
+    margin: 42px 0 20px;
+    font-size: 30px;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 17px;
+  }
+
+  .card {
+    padding: 23px;
+    border-radius: 20px;
+  }
+
+  .card h3 {
+    font-size: 24px;
+  }
+
+  .avatar {
+    width: 80px;
+    height: 80px;
+    font-size: 29px;
+  }
+
+  .box {
+    margin: 7vh auto;
+    padding: 27px 21px;
+    border-radius: 22px;
+  }
+
+  .box h1 {
+    font-size: 34px;
+  }
+
+  .count-card {
+    margin-top: 25px;
+    padding: 23px;
+  }
+
+  .admin {
+    padding: 20px;
+    border-radius: 20px;
+  }
+
+  .admin .two {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .admin form > button {
+    width: 100%;
+  }
+
+  dialog {
+    padding: 25px 20px;
+  }
+
+  dialog .acts {
+    flex-direction: column-reverse;
+  }
+
+  dialog .acts button {
+    width: 100%;
+  }
+}
+
+/* SMALL MOBILE */
+
+@media (max-width: 380px) {
+  .hero h1 {
+    font-size: 42px;
+  }
+
+  .box {
+    padding: 23px 17px;
+  }
+
+  nav {
+    gap: 10px;
+  }
+
+  nav b {
+    font-size: 20px;
+  }
+
+  .btn {
+    padding: 11px 15px;
+  }
+}
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+
+  .orbs i {
+    animation: none;
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="orbs" aria-hidden="true">
+  <i></i><i></i><i></i><i></i>
+</div>
+
+<div id="app"></div>
+<dialog id="confirm"></dialog>
+
+<script>
+
+// SUPABASE CONNECTION
+const SUPABASE_URL = 'https://yokuqpnmstcqxuqzpcrv.supabase.co';
+
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inlva3VxcG5tc3RjcXh1cXpwY3J2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNjkzODQsImV4cCI6MjExMTg0NTM4NH0.Wd8Uhh9UhUMLVJF6w0mGYtFIiVh7XIorBAHvUOhTPME';
+
+const sb = supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+
+// APPLICATION STATE
+const S = {
+  session:null,
+  profile:null,
+  election:null,
+  candidates:[],
+  myVote:null,
+  totalVotes:0,
+  poll:null
+};
+
+const $ = s => document.querySelector(s);
+
+const esc = t => String(t ?? '').replace(/[&<>"']/g,c=>({
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
+}[c]));
+
+const initials = n =>
+  n.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+
+function toast(msg,err=false){
+  const t=document.createElement('div');
+  t.className='toast'+(err?' err':'');
+  t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),3500);
+}
+
+
+// LOAD APPLICATION DATA
+async function load(){
+
+  if(!S.session) return;
+
+  const {data:p,error:pe}=await sb
+    .from('profiles')
+    .select('*')
+    .eq('id',S.session.user.id)
+    .single();
+
+  if(pe){
+    toast('Could not load profile: '+pe.message,true);
+    return;
+  }
+
+  S.profile=p;
+
+  const {data:els,error:ee}=await sb
+    .from('elections')
+    .select('*')
+    .order('created_at',{ascending:false});
+
+  if(ee){
+    toast('Could not load elections: '+ee.message,true);
+    return;
+  }
+
+  S.election=(els||[]).find(e=>e.status==='open')||(els||[])[0]||null;
+
+  S.candidates=[];
+  S.myVote=null;
+  S.totalVotes=0;
+
+  if(S.election){
+
+    const id=S.election.id;
+
+    const [c,v,dashboard]=await Promise.all([
+
+      sb.from('candidates')
+        .select('*')
+        .eq('election_id',id)
+        .order('name'),
+
+      sb.from('votes')
+        .select('candidate_id')
+        .eq('election_id',id)
+        .eq('voter_id',S.session.user.id)
+        .maybeSingle(),
+
+      sb.rpc('get_dashboard',{
+        p_election:id
+      })
+
+    ]);
+
+    if(c.error) console.error(c.error);
+    if(v.error) console.error(v.error);
+    if(dashboard.error) console.error(dashboard.error);
+
+    S.candidates=c.data||[];
+    S.myVote=v.data?.candidate_id||null;
+
+    // Total votes from the dashboard function
+    S.totalVotes=Number(dashboard.data?.voted||0);
+  }
+
+  render();
+}
+
+
+// AUTHENTICATION
+function setErr(message){
+  const el=$('#authErr');
+
+  if(el){
+    el.textContent=message;
+    el.classList.toggle('hidden',!message);
+  }
+}
+
+
+
+async function submitAuth(e) {
+  e.preventDefault();
+
+  const f = new FormData(e.target);
+  const btn = e.target.querySelector('button');
+
+  const email = String(f.get('email') || '').trim().toLowerCase();
+  const sid = String(f.get('sid') || '').trim();
+  const name = String(f.get('name') || '').trim();
+  const dept = String(f.get('dept') || '').trim();
+
+  const password = `cv-${sid}-vote`;
+
+  setErr('');
+  btn.disabled = true;
+  btn.textContent = 'Please wait...';
+
+  try {
+    // First, try logging in.
+    const login = await sb.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (!login.error) {
+      return;
+    }
+
+    // Only attempt registration if login credentials are invalid.
+    if (
+      login.error.message.toLowerCase().includes('invalid login credentials')
+    ) {
+      const signup = await sb.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            full_name: name,
+            student_id: sid,
+            department: dept
+          }
+        }
+      });
+
+      if (signup.error) {
+        throw signup.error;
+      }
+
+      if (!signup.data.session) {
+        throw new Error(
+          'Registration requires email confirmation. Check your Supabase Email settings.'
+        );
+      }
+
+      // Successful registration. Supabase auth listener
+      // will automatically load the voting system.
+      return;
+    }
+
+    throw login.error;
+
+  } catch (err) {
+    console.error(err);
+
+    setErr(err.message || 'Something went wrong.');
+
+    btn.disabled = false;
+    btn.textContent = 'Continue to vote';
+  }
+}
+
+
+
+async function signOut(){
+
+  const {error}=await sb.auth.signOut();
+
+  if(error){
+    toast(error.message,true);
+  }
+
+}
+
+
+// VOTING
+function askVote(id){
+
+  const candidate=S.candidates.find(c=>c.id===id);
+
+  if(!candidate) return;
+
+  const d=$('#confirm');
+
+  d.innerHTML=`
+    <h3>Vote for ${esc(candidate.name)}?</h3>
+
+    <p class="meta">
+      Your vote cannot be changed after confirmation.
+    </p>
+
+    <div class="acts">
+      <button class="btn ghost" id="no">Cancel</button>
+      <button class="btn" id="yes">Confirm vote</button>
+    </div>
+  `;
+
+  d.showModal();
+
+  $('#no').onclick=()=>d.close();
+
+  $('#yes').onclick=async()=>{
+
+    const yes=$('#yes');
+
+    yes.disabled=true;
+    yes.textContent='Submitting...';
+
+    const {error}=await sb.rpc('cast_vote',{
+      p_election:S.election.id,
+      p_candidate:id
+    });
+
+    d.close();
+
+    if(error){
+      toast(error.message,true);
+      return;
+    }
+
+    toast('Your vote has been recorded!');
+
+    await load();
+
+  };
+
+}
+
+
+// ADMIN ACTIONS
+async function addCandidate(e){
+
+  e.preventDefault();
+
+  if(!S.election){
+    return toast('Create an election first.',true);
+  }
+
+  const f=Object.fromEntries(new FormData(e.target));
+
+  const {error}=await sb.from('candidates').insert({
+
+    election_id:S.election.id,
+    name:f.name,
+    department:f.dept,
+    year_of_study:f.year,
+    slogan:f.slogan,
+    manifesto:f.man,
+    photo_url:f.photo||null
+
+  });
+
+  if(error) return toast(error.message,true);
+
+  toast('Candidate added successfully');
+
+  e.target.reset();
+
+  await load();
+
+}
+
+
+async function createElection(e){
+
+  e.preventDefault();
+
+  const f=Object.fromEntries(new FormData(e.target));
+
+  const {error}=await sb.from('elections').insert({
+
+    title:f.title,
+    status:'draft',
+    ends_at:f.ends?new Date(f.ends).toISOString():null
+
+  });
+
+  if(error) return toast(error.message,true);
+
+  toast('Election created');
+
+  await load();
+
+}
+
+
+async function setStatus(status){
+
+  if(!S.election) return;
+
+  const {error}=await sb.from('elections')
+    .update({status})
+    .eq('id',S.election.id);
+
+  if(error) return toast(error.message,true);
+
+  toast('Voting is now '+status);
+
+  await load();
+
+}
+
+
+async function removeCandidate(id){
+
+  if(!confirm('Remove this candidate?')) return;
+
+  const {error}=await sb.from('candidates')
+    .delete()
+    .eq('id',id);
+
+  if(error) return toast(error.message,true);
+
+  toast('Candidate removed');
+
+  await load();
+
+}
+
+
+// LOGIN SCREEN
+function authView(){
+
+  return `
+    <form class="box" id="authForm">
+
+      <h1>Enter to vote</h1>
+
+      <p class="meta">
+        Enter your details to participate in the election.
+      </p>
+
+      <label>Full name
+        <input name="name" required autocomplete="name">
+      </label>
+
+      <label>Student ID
+        <input name="sid" required minlength="3">
+      </label>
+
+      <label>Email
+        <input name="email" type="email" required autocomplete="email">
+      </label>
+
+      <label>Department (optional)
+        <input name="dept">
+      </label>
+
+      <div class="err hidden" id="authErr" role="alert"></div>
+
+      <button class="btn">Continue to vote</button>
+
+    </form>
+  `;
+
+}
+
+
+// CANDIDATE CARD
+function candidateCard(c){
+
+  const canVote=S.election.status==='open'&&!S.myVote;
+
+  const avatar=c.photo_url
+    ? `<img class="avatar" src="${esc(c.photo_url)}" alt="${esc(c.name)}">`
+    : `<div class="avatar">${esc(initials(c.name))}</div>`;
+
+  return `
+    <article class="card ${S.myVote===c.id?'mine':''}">
+
+      ${avatar}
+
+      <h3>${esc(c.name)}</h3>
+
+      <div class="meta">
+        ${esc(c.department||'')}
+        ${c.year_of_study?' · '+esc(c.year_of_study):''}
+      </div>
+
+      <div class="slogan">${esc(c.slogan||'')}</div>
+
+      <p class="man">${esc(c.manifesto||'')}</p>
+
+      ${S.myVote===c.id?'<b>You have voted</b>':''}
+
+      ${canVote?`
+        <button class="btn" data-vote="${c.id}">
+          Vote for ${esc(c.name.split(' ')[0])}
+        </button>
+      `:''}
+
+      ${S.profile.role==='admin'?`
+        <button class="btn ghost" data-del="${c.id}">
+          Remove candidate
+        </button>
+      `:''}
+
+    </article>
+  `;
+
+}
+
+
+// ADMIN PANEL
+function adminView(){
+
+  const e=S.election;
+
+  return `
+
+    <h2>Admin panel</h2>
+
+    <section class="admin">
+
+      ${e?`
+
+        <div class="chips">
+
+          <span class="chip ${e.status}">
+            ${esc(e.title)}: ${esc(e.status)}
+          </span>
+
+          <button class="btn" data-status="open">
+            Open voting
+          </button>
+
+          <button class="btn red" data-status="closed">
+            Close voting
+          </button>
+
+        </div>
+
+      `:''}
+
+      <form id="elForm" class="two">
+
+        <label>New election title
+          <input name="title" required>
+        </label>
+
+        <label>Ends at
+          <input name="ends" type="datetime-local">
+        </label>
+
+        <button class="btn">Create election</button>
+
+      </form>
+
+      ${e?`
+
+        <form id="cForm">
+
+          <div class="two">
+
+            <label>Candidate name
+              <input name="name" required>
+            </label>
+
+            <label>Department
+              <input name="dept">
+            </label>
+
+            <label>Year of study
+              <input name="year">
+            </label>
+
+            <label>Photo URL
+              <input name="photo">
+            </label>
+
+          </div>
+
+          <label>Slogan
+            <input name="slogan">
+          </label>
+
+          <label>Manifesto
+            <textarea name="man" rows="3"></textarea>
+          </label>
+
+          <button class="btn">Add candidate</button>
+
+        </form>
+
+      `:''}
+
+    </section>
+
+  `;
+
+}
+
+
+// MAIN PAGE
+function mainView(){
+
+  const e=S.election;
+
+  if(!e){
+
+    return `
+
+      <section class="hero wrap">
+
+        <h1>No election yet</h1>
+
+        <p>There is currently no election available.</p>
+
+      </section>
+
+      ${S.profile.role==='admin'?`
+        <div class="wrap">
+          ${adminView()}
+        </div>
+      `:''}
+
+    `;
+
+  }
+
+  return `
+
+    <section class="hero wrap">
+
+      <h1>${esc(e.title)}</h1>
+
+      <p>
+        Read the candidates' manifestos and cast your secret vote.
+        You can vote only once.
+      </p>
+
+      <div class="chips">
+
+        <span class="chip ${e.status}">
+          ${e.status==='open'
+            ?'Voting open'
+            :e.status==='closed'
+              ?'Voting closed'
+              :'Not started'}
+        </span>
+
+        ${S.myVote?'<span class="chip open">You have voted</span>':''}
+
+      </div>
+
+      <div class="count-card">
+
+        <b>${S.totalVotes.toLocaleString()}</b>
+
+        <span>Total votes recorded</span>
+
+      </div>
+
+    </section>
+
+    <main class="wrap">
+
+      <h2>Candidates</h2>
+
+      ${S.candidates.length
+        ?`<div class="grid">${S.candidates.map(candidateCard).join('')}</div>`
+        :'<p class="meta">No candidates have been added yet.</p>'}
+
+      ${S.profile.role==='admin'?adminView():''}
+
+      <div style="height:60px"></div>
+
+    </main>
+
+  `;
+
+}
+
+
+// RENDER APPLICATION
+function render(){
+
+  const root=$('#app');
+
+  if(!S.session){
+
+    root.innerHTML=authView();
+
+    bind();
+
+    return;
+
+  }
+
+  root.innerHTML=`
+
+    <div class="wrap">
+
+      <nav>
+
+        <b>CampusVote</b>
+
+        <div>
+
+          <span>
+            ${esc(S.profile?.full_name||S.session.user.email)}
+          </span>
+
+          <button class="btn ghost" id="out">
+            Sign out
+          </button>
+
+        </div>
+
+      </nav>
+
+    </div>
+
+    ${S.profile?mainView():''}
+
+  `;
+
+  bind();
+
+}
+
+
+function bind(){
+
+  $('#authForm')?.addEventListener('submit',submitAuth);
+
+  $('#out')?.addEventListener('click',signOut);
+
+  $('#cForm')?.addEventListener('submit',addCandidate);
+
+  $('#elForm')?.addEventListener('submit',createElection);
+
+  document.querySelectorAll('[data-vote]').forEach(b=>{
+
+    b.onclick=()=>askVote(b.dataset.vote);
+
+  });
+
+  document.querySelectorAll('[data-del]').forEach(b=>{
+
+    b.onclick=()=>removeCandidate(b.dataset.del);
+
+  });
+
+  document.querySelectorAll('[data-status]').forEach(b=>{
+
+    b.onclick=()=>setStatus(b.dataset.status);
+
+  });
+
+}
+
+
+// AUTH SESSION LISTENER
+sb.auth.onAuthStateChange((_event,session)=>{
+
+  S.session=session;
+
+  clearInterval(S.poll);
+
+  if(session){
+
+    setTimeout(()=>{
+      load().catch(e=>toast(e.message,true));
+    },0);
+
+    S.poll=setInterval(async()=>{
+      await load();
+    },15000);
+
+  }else{
+
+    S.profile=null;
+    S.election=null;
+    S.candidates=[];
+    S.myVote=null;
+    S.totalVotes=0;
+
+    render();
+
+  }
+
+});
+
+
+// CHECK EXISTING SESSION
+sb.auth.getSession().then(({data,error})=>{
+
+  if(error){
+    toast(error.message,true);
+    return;
+  }
+
+  S.session=data.session;
+
+  if(data.session){
+
+    load();
+
+  }else{
+
+    render();
+
+  }
+
+});
+
+</script>
+
+</body>
+</html>
