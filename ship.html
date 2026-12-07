@@ -1637,12 +1637,9 @@ function bind(){
 
   $('#out')?.addEventListener('click',signOut);
 
-  $('#cForm')?.addEventListener('submit',addCandidate);
-
+ $('#cForm')?.addEventListener('submit',addCandidate);
   $('#elForm')?.addEventListener('submit',createElection);
-
   document.querySelectorAll('[data-vote]').forEach(b=>{
-
     b.onclick=()=>askVote(b.dataset.vote);
 
   });
@@ -1660,8 +1657,6 @@ function bind(){
   });
 
 }
-
-
 // AUTH SESSION LISTENER
 sb.auth.onAuthStateChange((_event,session)=>{
 
