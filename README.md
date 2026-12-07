@@ -280,36 +280,6 @@ const SUPABASE_ANON_KEY = "YOUR_SUPABASE_PUBLIC_KEY";
 
 Set up the required PostgreSQL tables, relationships, authentication integration, database functions, and security policies.
 
-### 5. Run the Application
-
-Open the frontend using your preferred local development environment or local server.
-
----
-
-## 📁 Project Structure
-
-The project is organized around its frontend application and Supabase backend.
-
-```text
-CampusVote/
-│
-├── index.html
-├── style.css
-├── script.js
-│
-├── assets/
-│   ├── images/
-│   └── icons/
-│
-├── database/
-│   └── schema.sql
-│
-└── README.md
-```
-
-*Note: Adjust this example to match the actual structure of your repository.*
-
----
 
 ## 🔮 Future Improvements
 
